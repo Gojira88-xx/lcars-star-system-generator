@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LCARS // RPG Phenomenon &amp; Hazard Reference Catalogue v1.0</title>
+  <style>
+    :root {
+      --bg: #05070d;
+      --panel: #0e1320;
+      --border: #24304a;
+      --amber: #ff9900;
+      --gold: #ffcc66;
+      --peach: #ff9966;
+      --cyan: #66ccff;
+      --lavender: #cc99cc;
+      --green: #5cd65c;
+      --red: #ff4d4d;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 16px;
+    }
+    .lcars-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--panel);
+      border: 2px solid var(--amber);
+      border-left: 18px solid var(--amber);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .lcars-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .lcars-sub {
+      font-size: 12px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .search-bar input {
+      flex: 1;
+      min-width: 240px;
+      background: #05070d;
+      color: var(--gold);
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .filter-pill {
+      background: #172036;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--amber);
+      color: #05070d;
+      border-color: var(--amber);
+    }
+    .section-hdr {
+      background: linear-gradient(90deg, var(--peach), var(--amber));
+      color: #05070d;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 1.2px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin: 18px 0 10px 0;
+      text-transform: uppercase;
+    }
+    .section-hdr.violet {
+      background: linear-gradient(90deg, var(--lavender), var(--cyan));
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    th {
+      background: #141c30;
+      color: var(--gold);
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--amber);
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.4;
+    }
+    tr:hover { background: #131a2d; }
+    .badge-s0 { color: var(--cyan); font-weight: 900; }
+    .badge-s1 { color: var(--red); font-weight: 900; }
+    .badge-orb { color: var(--lavender); font-weight: 900; }
+    .badge-safe { color: var(--green); font-weight: 900; }
+    @media print {
+      body { background: #fff; color: #000; }
+      .search-bar { display: none; }
+      table, th, td { border: 1px solid #999; color: #000; background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lcars-header">
+    <div>
+      <div class="lcars-title">LCARS // RPG Phenomenon &amp; Hazard Reference Catalogue</div>
+      <div class="lcars-sub">COMPLETE 100 SYSTEM PHENOMENA + 100 LOCALIZED ORBITAL HAZARDS // STARSHIP, SENSOR, TRANSPORTER &amp; GM EFFECTS</div>
+    </div>
+    <button class="filter-pill active" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+   <div class="search-bar">
+    <input type="text" id="catSearch" placeholder="Search any phenomenon, nebula class, singularity, rift, ion storm, fluidic pocket, or effect..." oninput="filterCatalogue()">
+    <button class="filter-pill active" id="btnAll" onclick="setTierFilter('ALL')">All (217)</button>
+    <button class="filter-pill" id="btnS0" onclick="setTierFilter('S0')">System Suppress 0 (44)</button>
+    <button class="filter-pill" id="btnS1" onclick="setTierFilter('S1')">System Suppress 1 (56)</button>
+    <button class="filter-pill" id="btnOrb" onclick="setTierFilter('ORB')">Localized Hazards (72)</button>
+    <button class="filter-pill" id="btnSafe" onclick="setTierFilter('SAFE')">Vacuum Baselines (28)</button>
+    <button class="filter-pill" id="btnImp" onclick="setTierFilter('IMP')">Macro-Impacts (17)</button>
+  </div>
+
+  <div style="background:#090d18;border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;line-height:1.45;color:var(--text);">
+    <strong style="color:var(--gold);">LCARS v5.4 GENERATOR &amp; 3D ORRERY RULES:</strong>
+    <strong>System Suppress 0 (44)</strong> surrounds an active star without destroying its planets.
+    <strong>System Suppress 1 (56)</strong> destroys the host star (<code>stars: 0</code>), strips ~85% of orbits empty, and restricts any surviving bodies strictly to <strong>Class Y</strong> (Demon/Sterilized), <strong>Class D</strong> (Shattered Remnant), or <strong>Asteroid Belt</strong> debris (never habitable worlds or gas giants). "Sector Destroyer" titles indicate sector-wide sensor/radiation hazard zones rather than erasing neighboring star systems.<br>
+    <strong style="color:var(--cyan);">3D Tactical Orrery Core Icons:</strong>
+    <strong>Black Event Horizon + Amber Halo</strong> = Black Hole, Singularity, or Collapsar (<code>Suppress 1</code>) &nbsp;|&nbsp;
+    <strong>Translucent Violet-Cyan Vortex + Dashed Ring</strong> = Non-Star Phenomenon (Chronitron Rift, Magnetar, Spatial Rift) &nbsp;|&nbsp;
+    <strong>Stationary Slate-Gray World (No Sun)</strong> = Drifting Rogue Planet (<code>Class R</code>). Use <strong>PHENOMENON OVERRIDE</strong> in the generator to force any entry on command.
+  </div>
+
+  <div class="section-hdr">Part I // System-Wide Stellar Phenomena (1–100)</div>
+
+  <table id="sysTable">
+    <thead>
+      <tr>
+        <th style="width:70px;">Roll / Tier</th>
+        <th style="width:24%;">Phenomenon Name</th>
+        <th style="width:19%;">Starship &amp; Propulsion</th>
+        <th style="width:18%;">Sensors &amp; Comms</th>
+        <th style="width:18%;">Transporters &amp; Shields</th>
+        <th>Adventure Hook / GM Effect</th>
+      </tr>
+    </thead>
+    <tbody id="sysBody"></tbody>
+  </table>
+
+  <div class="section-hdr violet">Part II // Localized Orbital Hazards &amp; Baselines (1–100)</div>
+  <table id="orbTable">
+    <thead>
+      <tr>
+        <th style="width:85px;">Index / Class</th>
+        <th style="width:24%;">Localized Hazard / Matter</th>
+        <th style="width:19%;">Starship &amp; Propulsion</th>
+        <th style="width:18%;">Sensors &amp; Comms</th>
+        <th style="width:18%;">Transporters &amp; Shields</th>
+        <th>Adventure Hook / GM Effect</th>
+      </tr>
+    </thead>
+    <tbody id="orbBody"></tbody>
+  </table>
+  <div class="section-hdr" style="background:linear-gradient(90deg, var(--red), var(--amber));">Part III // Macro-Impact Threat Classification Payloads (1–17)</div>
+  <table id="impTable">
+    <thead>
+      <tr>
+        <th style="width:85px;">Index / Tier</th>
+        <th style="width:24%;">Macro-Impact Threat Payload</th>
+        <th style="width:19%;">Starship &amp; Propulsion</th>
+        <th style="width:18%;">Sensors &amp; Comms</th>
+        <th style="width:18%;">Transporters &amp; Shields</th>
+        <th>Adventure Hook / GM Effect</th>
+      </tr>
+    </thead>
+    <tbody id="impBody"></tbody>
+  </table>
+
+<script>
+const SYSTEM_CATALOGUE = [
+  [1,"S0","Class-I Galactic Barrier Fringe [Ambient Purple Viewscreen Glow]","Minor helm buffeting; impulse and warp operate normally.","Low-level subspace static; viewscreens glow violet.","Normal shields; +1 difficulty to pinpoint transporter locks.","Border patrol perimeter; smugglers hide in the purple glare."],
+  [2,"S0","Class-II Galactic Barrier Tachyon-Polarized Lattice","Hard Navigation check for warp; nacelle burnout risk.","Active tactical scans scramble; cloaks fail intermittently.","Transporters offline; shields drain 10% per hour.","Stranded scout vessel trapped inside the lattice needs rescue."],
+  [3,"S0","Class-III Galactic Barrier: Espionage Sensor Wash","Impulse maneuvering only; heavy helm drag.","Total active sensor & long-range comm blackout beyond 10,000 km.","Shields hold at 75%; transporters limited to 1,000 km.","Covert listening post or black-ops rendezvous invisible to fleets."],
+  [4,"S0","Class-IV Galactic Barrier Core: Hyper-Kinetic Psionic Cascade","Severe hull stress each turn; warp core breach risk.","Subspace flooded with telepathic echoes; crew ESP surges.","Shields buckle rapidly; transporters suffer pattern drift.","Where No Man Has Gone Before scenario; latent espers gain godlike power."],
+  [5,"S0","Main Sequence Stellar Core: Standard Sol-Type Yellow Dwarf","Optimal flight lanes; zero propulsion penalty.","100% nominal sensor resolution and subspace clarity.","Full shield recharge and 40,000 km transporter range.","Stable sandbox sector for trade, diplomacy, or fleet exercises."],
+  [6,"S0","Class 1: Protomatter Emission Cloud (The Chemical Catalyst)","Impulse exhaust ignites pockets; sudden micro-thrust surges.","Chemical scans overload; bio-scans show false positives.","Shields spark visibly; transporters need pattern boost.","Terraforming testbed or unstable Genesis-style weapon cache."],
+  [7,"S0","Class 2: Standard Nondescript Ionized Cloud (The Basic Cloak)","Normal flight; masks ion trails behind vessel.","Long-range sensors halved; basic stealth cover.","Normal shields; transporters suffer +1 difficulty.","Classic ambush cloud for pirates or Romulan/Klingon raiders."],
+  [8,"S0","Class 3: High-Density Particulate Void (The Engine Strainer)","Bussard collectors clog; impulse capped at 50%.","Optical and lidar range cut to 5,000 km.","Deflectors strained; minor hull abrasion if shields drop.","Mining operation harvesting heavy metals in dense dust."],
+  [9,"S0","Class 4: Cryogenic Absorption Matrix (The Thermal Dumper)","Super-cools hull; engines gain +1 speed but risk freeze-up.","Thermal sensors blinded; cold-running ships invisible.","Shields brittle vs. kinetic hits; normal transporters.","Frozen derelict generation ship preserved intact for centuries."],
+  [10,"S0","Class 5: Passive Opaque Void (The Blind Visuals Layer)","Total visual darkness; flight relies on instruments.","Optical sensors zeroed; gravimetric/subspace normal.","Normal shields and transporters.","Blind-navigation obstacle course or psychological thriller."],
+  [11,"S0","Class 6: Ion-Static Absorption Matrix (The Scanning Block)","Minor electrical surges in EPS conduits.","Active scanning blocked beyond visual range; comms garbled.","Transporters offline without pattern enhancers.","Missing survey team on a world hidden inside the static field."],
+  [12,"S0","Class 7: Gravimetric Dark Filament (The Propulsion Drag)","Heavy propulsion drag; fuel/antimatter burn doubled.","Gravimetric sensors overwhelmed by filament mass.","Shields strain against tidal pull; transporters risky.","High-gravity trap pulling disabled ships toward a hidden core."],
+  [13,"S0","Class 8: Subspace-Leaking Void (The Warp Nullifier)","Warp drive nullified inside cloud; impulse only.","Subspace comms impossible; light-speed radio only.","Normal shields; transporters limited to line-of-sight.","Forced sublight crawl; crew must repair or escape on impulse."],
+[14,"S0","Class 9: Corrosive Cloud (The Ventilation Nightmare)","Acidic gas eats exposed hull plating and sensor pods.","External sensor pallets degrade 1 level/hour unshielded.","Shields drain continuously to neutralize acid.","Race to rescue miners before station hull breaches."],
+[15,"S0","Class 10: High-Energy Particulate Lattice (The System Jammer)","Random helm glitches and weapon targeting lag.","Tactical targeting computers jammed (-2 to attacks).","Shields fluctuate wildly; transporters unsafe.","Close-quarters dogfight using manual visual targeting."],
+[16,"S0","Class 11 Nebula: Supernova Remnants","Shockwave eddies buffet helm; radiation shielding active.","High background X-ray/gamma noise masks small craft.","Shields absorb continuous radiation; transporters blocked.","Salvaging pre-nova vaults before the next shockwave hits."],
+[17,"S0","Class 12: Thermal Plasma Ring (The Engine Staller)","Superheated plasma overheats manifolds; engines risk stall.","Infrared sensors saturated; thermal locks impossible.","Shields take steady thermal drain; transporters offline.","Blockade runner hiding in solar-level plasma heat."],
+[18,"S0","Class 13: Magneto-Kinetic Ring (The Shield Sapper)","Magnetic drag pulls metallic hulls off course.","Inertial guidance drifts; subspace comms static.","Shields sapped 20% per turn; transporters scrambled.","Magnetic minefield or automated defense drones."],
+[19,"S0","Class 14: Electro-Static Ring (The Comm Blinder)","Lightning arcs strike hulls; minor console feedback.","Comms completely blinded; internal ship comms static.","Shields ground arcs safely; transporters risk surge.","Boarding action or mutiny while unable to call backup."],
+[20,"S0","Class 15: Corrosive Metreon Ring (The Hull Eater)","Metreon gas ignites violently if hit by energy weapons!","Scans detect volatile gas; hides small hulls.","Severe hull damage if shields drop; weapon fire ignites cloud.","Insurrection-style Riker Maneuver gas-ignition trap."],
+[21,"S0","Class 16: Radiotrophic Bio-Ring (The Scanner Hook)","Spaceborne microbes cling to hull, draining reserves.","Bio-sensors flood with millions of micro-signatures.","Shields repel microbes; transporters risk spore contamination.","Space-whale breeding ground or hull parasite infestation."],
+[22,"S0","Class 17 Nebula: Reflective Ionized Dust Cloud","Normal flight; dazzling starlight reflections.","Lidar/radar bounces create multiple ghost echoes.","Shields reflect beam weapons unpredictably.","Sensor deception battle with phantom ship decoys."],
+[23,"S0","Class J Nebulae (The Molecular Absorption Voids)","Dense gas slows impulse maneuvering by 25%.","Absorbs radio and subspace frequencies; short-range only.","Normal shields; transporters require booster relays.","Smuggler haven hidden inside a radio-silent dark cloud."],
+[24,"S0","Class K Nebulae (The Stellar Nurseries)","Turbulent stellar winds and proto-comet swarms.","Intense IR/UV glare blinds standard optical sensors.","Deflectors clear micro-debris; transporters disrupted.","Charting newborn planets or harvesting stellar birth energy."],
+[25,"S0","Class M Nebulae (The Volatile Isotope Fields)","Unstable isotopes destabilize warp fields; Warp 5 max.","Rich in dilithium/trilithium signatures; high clutter.","Shields stressed by radiation; transporters blocked.","Gold-rush claim dispute over rare starship fuel isotopes."],
+[26,"S0","Class T Nebulae (The Chroniton Shifters)","Localized time-dilation eddies cause clock drift.","Sensors detect echoes of ships from hours past/future.","Shields flicker out of phase; temporal transporter risk.","Encountering a past or future version of the crew's ship."],
+[27,"S0","Mutara-Class Nebula: Radioactive Ionized Gas Cloud","Volatile ionized plasma; high helm turbulence.","Tactical sensors & targeting offline; visual sight only.","Shields completely offline; transporters impossible.","Wrath of Khan blind-man's-bluff tactical nebula duel."],
+[28,"S0","Inversion-Class Nebula: Volatile Plasma Remnants","Reverse-polarity surges invert thruster vectors.","Sensor readouts appear mirrored until recalibrated.","Shield harmonics must be inverted to prevent collapse.","Engineering puzzle to stabilize systems before plasma inversion."],
+[29,"S0","Class T Nursery Clusters (The Ionized Gas Lattice)","Ionized lattice creates harmonic engine resonance.","Long-range scans distorted; short-range crystal clear.","Shields hum harmonically; transporters need phase match.","Ancient automated buoy network powered by the lattice."],
+[30,"S0","Giant Molecular Clouds / GMCs (The Star Forges)","Massive star-forming cloud; centuries-wide hazard.","Deep-space sensors blocked across entire sector face.","Deflectors clear dense hydrogen dust; normal shields.","Hidden empire shipyard or secret rebel base inside cloud."],
+[31,"S0","Emission Nebulae Nurseries (The Luminous Furnaces)","High UV/X-ray radiation; radiation shielding active.","Optical sensors washed out by bright ionized gas.","Shields absorb UV/X-ray load; transporters nominal.","Studying nascent life chemistry on a protoworld."],
+[32,"S0","Dark / Opaque Nurseries (The Silhouette Voids)","Pitch-black cold dust; collision risk with dark cores.","Optical/IR sensors blind; gravimetric scans essential.","Deflectors critical against cold ice/rock clumps.","Ambush inside a silhouette void blocking background stars."],
+[33,"S0","Gravimetric Shear Class 1: Ambient Micro-Shear","Mild deck vibration; +1 difficulty to precision docking.","Gravimetric sensors show subtle ripple lines.","Normal shields and transporters.","Early warning sign of an approaching singularity or rift."],
+[34,"S0","Gravimetric Shear Class 2: Directed Kinetic Shear","Strong directional pull; helm checks each turn.","Long-range targeting degraded by gravitational lensing.","Structural integrity field takes +10% power drain.","Slingshot maneuver opportunity or dangerous gravity drift."],
+[35,"S0","Gravimetric Shear Class 3: Moderate Spatial Shear","Severe maneuvering drag; warp jump unsafe inside shear.","Tactical sensors struggle to hold target locks.","Structural integrity strained; transporters unsafe.","Rescue mission pulling a freighter out of a gravity trough."],
+[36,"S0","The Metaphasic Nebula: The Shield Recharge Matrix","Smooth, luminescent golden-green plasma currents.","Mild harmonic sensor distortion.","Shields recharge at 2x rate; biological healing accelerated.","Insurrection-style regenerative shield sanctuary."],
+[37,"S0","The Corrosive Subnucleonic Cloud: The Stasis Timer","Subnucleonic particles degrade computer cores over time.","Ship computers slow down; sensor processing lags.","Shields block particles briefly; unshielded electronics fail.","Countdown timer before ship mainframes shut down."],
+[38,"S0","Microcosmic Sentience Swarm: Bio-Aerosol Swarm","Microscopic organisms coat hull harmlessly.","Total scanner cloak—ship vanishes from external scans.","Shields disperse swarm; transporters contaminated if used.","Hiding from an overwhelming armada inside a living cloud."],
+[39,"S0","Microcosmic Sentience Swarm: Nanite Swarm","Self-replicating nanites attach to hull and siphon power.","Sensors detect organized machine-code radio chatter.","Shields hold nanites back; unshielded systems assimilated.","Rogue alien nanite swarm upgrading or consuming the ship."],
+[40,"S0","Microcosmic Sentience Swarm: Plasma Swarm","Energy-bound lifeforms dance across nacelles and hull.","Tactical targeting computers dampened by EM discharge.","Weapons and shields dampened 50% while swarm feeds.","First contact with a non-corporeal plasma collective."],
+[41,"S0","Protoplanetary Disruption: Magneto-Rotational Dead Zone","Charged dust traps vessels in sluggish orbital eddies.","Subspace comms trapped inside magnetic dead zone.","Shields drain steadily from trapped particle impacts.","Salvaging experimental probes lost in a young star system."],
+[42,"S0","Protoplanetary Disruption: Photo-Evaporative Zone","Intense stellar heat boils volatiles; hull heat rises.","Thermal sensors overloaded by evaporating atmospheres.","Shields prevent hull ablation; transporters blocked.","Harvesting rare ionized gases from an evaporating giant."],
+[43,"S0","Protoplanetary Disruption: Gravitational Instability","Chaotic colliding planetesimals; constant helm evasion.","Sensors overwhelmed by thousands of colliding rocks.","Deflectors and shields take continuous micro-impacts.","High-speed asteroid chase through a forming solar system."],
+[44,"S0","[⚡ SYSTEM CRITICAL ALERT]: Celestial Body Impact Event","Catastrophic debris shockwave expanding across orbits.","Sensors track millions of ejecta fragments; comms static.","Shields battered by ejecta; transporters impossible.","Emergency colony evacuation before planetary crust fractures!"],
+[45,"S1","Stellar-Mass Singularity (Class-Alpha)","Extreme gravity well; crossing event horizon is fatal.","Gravitational lensing duplicates stars; high X-ray noise.","Shields strain against tidal shear; transporters blocked.","Gravity-slingshot time-warp or derelict trapped in orbit."],
+[46,"S1","Supermassive Singularity (Class-Omega)","Sector-wide gravity pull; high-warp required to hold.","Subspace signals red-shifted; long-range scans warped.","Structural integrity at maximum; transporters offline.","Ancient precursor megastructure orbiting a core black hole."],
+[47,"S1","Quantum Singularity (Artificial Core)","Micro-singularity drifting in space (e.g., Romulan core).","Distinct artificial quantum signature; Hawking flux.","Intense localized radiation; transporters fail <5,000 km.","Investigating an abandoned Warbird's jettisoned core."],
+[48,"S1","Singularity Mass Class 1: Quantum Subatomic Core","Tiny invisible gravity point; sharp helm jolt if passed.","Nearly invisible until short-range gravimetric sweep.","Minor shield spike; transporters nominal >100 km.","Space-mine-like micro-singularities seeded along a border."],
+[49,"S1","Singularity Mass Class 2: Primordial Singularity","High-velocity rogue micro-black-hole ('Invisible Bullet').","Zero optical signature; faint Hawking radiation trail.","Punches straight through shields and hull if struck!","Evasive piloting crisis as an invisible core crosses sector."],
+[50,"S1","Singularity Mass Class 3: Stellar Core Singularity","Massive tidal pull; strips nearby orbits of atmosphere.","High accretion disk radiation blinds optical/UV arrays.","Shields drain rapidly from X-ray/gamma bombardment.","Studying dead Class Y/D remnants of a consumed system."],
+[51,"S1","Singularity Mass Class 4: Intermediate Singularity","Huge gravity anchor; warp field collapses within 1 AU.","Gravitational lensing creates mirage fleet signatures.","Structural integrity strained; transporters offline.","Secret fleet anchorage hidden behind lensing mirages."],
+[52,"S1","Singularity Mass Class 5: Low-Activity Galactic Core","Steady orbital pull; navigable with high-grade helm.","Dense star cluster radiation creates background static.","Shields hold steady; transporters limited to short range.","Deep-core diplomatic station or ancient library vault."],
+[53,"S1","Singularity Mass Class 6: Active Seyfert Core","Violent radiation winds and superheated accretion disk.","Active sensors blinded by relativistic core luminosity.","Shields drain 25% per turn; transporters offline.","Heist or rescue inside the glare of an active core."],
+[54,"S1","Singularity Mass Class 6+: Hyper-Massive Quasar","Lethal radiation and tidal forces across light-years.","Total subspace and EM blackout across system.","Shields fail in minutes; instant death inside beam cone.","Race to evacuate neighboring systems ahead of quasar flare."],
+[55,"S1","Forced Quantum Singularity Class-A (Military Grade)","Stabilized artificial singularity beacon or power relay.","Emits encrypted military subspace carrier wave.","Containment shields intact; safe outside 500 km.","Capturing an intact Romulan/alien quantum power core."],
+[56,"S1","Forced Quantum Singularity Class-B (Unstable Prototype)","Erratic gravity pulses; containment field oscillating.","Wildly fluctuating gravimetric and chroniton spikes.","Containment breach imminent; transporters unsafe.","Engineering crisis to stabilize a failing prototype core."],
+[57,"S1","Forced Quantum Singularity Class-C (Static Relay Siphon)","Siphons warp plasma and power from nearby vessels.","Subspace siphon jams outgoing distress calls.","Shields and ship power drained 15% per round.","Trap set by scavengers to immobilize passing starships."],
+[58,"S1","Kerr Singularity Class-1: Sub-Critical Kerr Field","Frame-dragging spins vessels around singularity axis.","Ghost sensor echoes caused by space-time frame dragging.","Shields experience rotational shear; transporters drift.","Navigable 'Ghost Core' used for covert orbital slingshots."],
+[59,"S1","Kerr Singularity Class-2: Hyper-Rotational Ergosphere","Extreme frame-dragging; extract kinetic energy (Penrose).","Severe time-dilation and Doppler shift on all sensors.","High tidal stress; transporters completely scrambled.","Using the ergosphere 'Fragment Gate' to catapult across space."],
+[60,"S1","Microquasar Class-X1: Magneto-Acoustic Quasar","Intense magnetic shockwaves and plasma jets.","Subspace comms drowned out by rhythmic radio pulses.","Shields battered by magnetized plasma bursts.","Navigating the narrow safe equatorial plane between jets."],
+[61,"S1","Microquasar Class-X2: Relativistic Gamma-Ray Blazar","Twin relativistic jets firing lethal gamma beams.","Blinding gamma burst resets unshielded computer memory.","Instant shield collapse inside jet axis; transporters off.","Cover-to-cover movement hiding behind dead planetoids."],
+[62,"S1","Quantum Singularity Lifecycle: Inception Phase","Sudden graviton shockwave knocks ships out of warp.","Sharp gravimetric spike detectable across sectors.","Shields take heavy kinetic impact from graviton pulse.","Investigating the birth of a new artificial singularity."],
+[63,"S1","Quantum Singularity Lifecycle: Accretion Phase","Intense matter infall drags debris and ships inward.","Accretion plasma masks stealth vessels in the disk.","Shields bleed energy continuously into accretion stream.","Rescuing a science vessel before its shields bleed dry."],
+[64,"S1","Quantum Singularity Lifecycle: Dissipation / Collapse","Violent chronal snap-back and Hawking radiation burst.","Sensors record temporal echoes as core evaporates.","Brief spatial/temporal shockwave; transporters offline.","Final countdown before a collapsing core erases local space."],
+[65,"S1","Volatile Gravimetric Rift","Violent suction pulls matter and ships toward the tear.","High subspace distortion; distress signals trapped inside.","Shields strain against debris infall; transporters offline.","Pulling a disabled vessel free from a wide-open rift."],
+[66,"S1","Class 1 Spatial Rift: The Intermittent Fissure","Engine manifolds sputter as fissure opens and closes.","Sensors blink offline during rift discharge pulses.","Shields hold; transporters blocked during active pulses.","Timing a shuttle run between intermittent rift openings."],
+[67,"S1","Class 2 Spatial Rift: The Tetryon Discharge Fissure","Tetryon radiation disrupts warp field geometry.","Subspace sensors flooded with coherent tetryon beams.","Shields sapped rapidly by coherent tetryon energy.","Caretaker-style tetryon scan probing the crew's ship."],
+[68,"S1","Class 3 Subspace Tear: The Isolytic Vacuum","Isolytic subspace energy shreds unshielded hull plating!","Subspace comms severed; warp drive unsafe.","Hull takes direct structural damage; weapon residue.","Investigating an illegal isolytic subspace weapon blast."],
+[69,"S1","Class 4 Spatial Anomaly: Dimensional / State-Altering Voids","Physics laws shift (2D space, chaotic space, fluidic).","Standard sensor algorithms fail; manual recalibration.","Shields must be remodulated to match alternate dimension.","Bottle episode inside an alien pocket dimension."],
+[70,"S1","Class 5 Spatial Rift: The Tectonic Drag Field","Extreme spatial shear ('Helmsman's Nightmare').","Inertial dampeners lag; targeting accuracy halved.","Structural integrity strained; transporters offline.","High-skill piloting gauntlet through twisted space."],
+[71,"S1","Class 6 Spatial Rift: The Chrono-Kinetic Fracture","Vessels passing through are displaced hours/days in time.","Sensors show desynchronized timestamps across decks.","Shields flicker; transporters risk temporal split.","Crew arrives after a battle ended—or before it starts."],
+[72,"S1","Class 7 Spatial Tear: The Gravimetric Vacuum","Drains kinetic momentum; ships decelerate to a crawl.","Gravimetric scans show a bottomless energy sink.","Impulse thrust and projectile weapons lose velocity.","Escape puzzle using directed thruster pulses."],
+[73,"S1","Class 8 Spatial Tear: The Isolytic Matter-Fracture","Weaponized subspace tear actively expanding.","Emergency subspace beacon detectable 2 sectors away.","Shields collapse on contact; hull fractures along tear.","Sealing an expanding isolytic tear before it eats a starlane."],
+[74,"S1","Class 9 Spatial Fracture: The Isolytic Void Cascade","Cascading subspace ruptures; warp triggers chain tears.","Total subspace blackout; warp destabilizes space.","Shields fail under cascading subspace shear.","Force of Nature scenario—warp speed strictly forbidden."],
+[75,"S1","Class 9+ Spatial Fracture: Omega-Tier Reality Collapse","Space-time unravels; Omega molecule resonance.","All sensors read null values; subspace destroyed.","Warp drive permanently impossible in affected zone.","Omega Directive crisis—containing reality collapse."],
+[76,"S1","Class 1 Temporal Anomaly: The Micro-Displacement","Ship experiences 5-second deja vu jumps.","Sensors detect duplicate 'echo' signatures of ships.","Normal shields; transporters occasionally duplicate cargo.","Solving a mystery using 5-second timeline echoes."],
+[77,"S1","Class 2 Temporal Rift: The Timeline Splitter","Splits ships or away teams across divergent timelines.","Comms pick up parallel-universe broadcasts.","Shields flicker; transporters bridge alternate realities.","Yesterday's Enterprise / Mirror Universe crossover."],
+[78,"S1","Class 3 Temporal Loop: The Causality Anchor","Ship trapped repeating the same time loop ('F9 Trap').","Chronometers reset; only subtle anomalies persist.","Shields/hull reset each loop; memory requires shielding.","Cause and Effect puzzle to break out of a causality loop."],
+[79,"S1","Class 4 Temporal Convergence: The Reality Swap Zone","Alternate histories physically overlap in same system.","Sensors simultaneously detect two versions of planets.","Shields clash with overlapping reality fields.","Negotiating with alternate-timeline counterparts."],
+[80,"S1","Class 5 Temporal Anomaly: Linear Inversion Field","Time flows backward or ages/de-ages organic matter.","Sensors record fuel increasing while logs erase.","Shields slow biological aging effects if maintained.","Rascals / Time's Orphan biological age-shift emergency."],
+[81,"S1","Class 6 Temporal Rift: Shattered Convergence Grid","Criss-crossing fissures divide system into era zones.","Sensors detect ships from different centuries at once.","Transporters unsafe across temporal grid boundaries.","Battle or rescue across multiple historical eras at once."],
+[82,"S1","Class 7 Temporal Rift: The Chronal Vacuum","Strips temporal momentum; ships frozen in zero time.","External sensors show universe moving at hyper-speed.","Shields isolate ship's local time flow.","Timescape frozen-in-time rescue mid-explosion."],
+[83,"S1","Class 8 Temporal Tear: Erasure Wave / Paradox Fissure","Anti-time eruption erasing matter and history outward.","Sensors detect negative chroniton flux.","Shields hold briefly vs. anti-time; fatal on contact.","All Good Things anti-time eruption threatening quadrant."],
+[84,"S1","Temporal Fractures Class 1: Micro-Displacement","Low-density cracks throwing localized timeline echoes.","Brief chroniton spikes on internal sensors.","Normal shields; minor transporter static.","Investigating ghost echoes on an abandoned outpost."],
+[85,"S1","Temporal Fractures Class 2: The Splinter Matrix","Volatile fractures splintering space into time bubbles.","Comms desynchronized between separate time bubbles.","Transporters scrambled across bubble boundaries.","Away team trapped inside a fast-time planetary bubble."],
+[86,"S1","Temporal Fractures Class 3: The Causality Anchor","Severe looping fracture locking cause-and-effect.","Chroniton feedback loops jam automated computers.","Shields isolate crew from total memory wipe.","Breaking a planetary station out of a closed time loop."],
+[87,"S1","Temporal Fractures Class 4: The Reality Swap Zone","Massive structural break where alternate paths cross.","Sensors flicker between two distinct star maps.","Shield harmonics destabilized by dual-reality overlap.","Preventing two alternate versions of a colony from colliding."],
+[88,"S1","Chroniton Rifts Class-X1: The Engine Staller","High-density chroniton noise stalls engine coolant arrays.","Chroniton static degrades long-range tactical scans.","Normal shields; impulse speed halved due to overheating.","Escaping raiders with overheated impulse manifolds."],
+[89,"S1","Chroniton Rifts Class-X2: The Stealth Nullifier","Ionized particle wave saturates subspace frequencies.","Total stealth & cloaking nullification across system.","Shields spark visibly; transporters suffer +2 difficulty.","Cloaked ambush blown wide open by chroniton saturation."],
+[90,"S1","Chroniton Rifts Class-X3: The Erasure Wave / Paradox Core","Hyper-volatile anti-time fissure bleeding destruction.","All temporal and subspace sensors overwhelmed.","Shields drain 30% per turn from anti-time radiation.","Emergency evacuation ahead of an expanding paradox core."],
+[91,"S1","Magnetar / Pulse Core Class 4 Pulsar: Blindness Loop","Rhythmic radiation sweeps system every few minutes.","Periodic total sensor blindness during beam pass.","Shields absorb pulse; transporters offline during sweep.","Timing movement between pulsar blindness sweeps."],
+[92,"S1","Magnetar / Pulse Core Class 9 Pulsar: Intercept Cannon","High-energy relativistic particle beam sweeps orbits.","Guidance and targeting computers disrupted by beam.","Heavy shield impact if caught in beam path.","Sheltering behind dead moons between particle sweeps."],
+[93,"S1","Magnetar / Pulse Core Magnetar Core: Relativistic Blazar","Intense magnetic shear and relativistic plasma jet.","Extreme EM interference scrambles unshielded comms.","Shields sapped rapidly; transporters completely offline.","High-risk salvage inside a magnetar accretion zone."],
+[94,"S1","Cyclical Pulsar Core Class-A: Millisecond Pulsar","Constant high-frequency radiation hum; predictable.","Serves as a precise galactic navigation beacon.","Light continuous shield load; transporters nominal.","Rendezvous point marked by a millisecond pulsar beacon."],
+[95,"S1","Cyclical Pulsar Core Class-B: Cyclical Pulsar","Alternating quiet and lethal radiation phases.","Sensors clear during quiet phase; blinded during pulse.","Shield modulation must match cyclical pulsar beat.","Timing puzzle to cross a pulsar corridor unharmed."],
+[96,"S1","Hyper-Dense Magnetar Class-X1: The Kinetic Siphon","Magnetic induction drains thruster and kinetic velocity.","Magnetic sensors maxed out; compass/gyro drift.","Impulse thrust halved; projectile weapons deflected.","Breaking free from magnetic induction drag."],
+[97,"S1","Hyper-Dense Magnetar Class-X2: Starquake Magnetar","Crustal starquakes fire catastrophic gamma bursts.","Gamma burst scrambles unshielded computer memory.","Shields critical against gamma bursts; transporters off.","Surviving a starquake while rescuing a stranded hulk."],
+[98,"S1","Gravimetric Shear Class 4: Severe Gravimetric Fracture","Warp field nullified; severe tidal deck stress.","Gravimetric sensors maxed; subspace comms severed.","Structural integrity strained; transporters offline.","Sublight emergency escape from a gravimetric fracture."],
+[99,"S1","Gravimetric Shear Class 5: Catastrophic Tidal Shearing","Hull-shredding tidal forces; Hard Piloting every turn.","Tactical targeting impossible; hull stress alarms.","Structural integrity pushed past redline; hull damage.","High-stakes structural emergency before hull breach."],
+[100,"S1","Gravimetric Shear Class 5+: Omega-Tier Structural Tear","Space-time rips open; instant destruction at epicenter.","All sensors read critical failure; subspace torn.","Shields and hull fail rapidly within shear radius.","All-hands-to-escape-pods catastrophe as space tears open."]
+];
+const ORBITAL_CATALOGUE = [
+[1,"ORB","Class 1 Ion Storm","Light helm buffeting; impulse normal.","Minor sensor static; comms clear.","Shields hold easily; +1 transporter difficulty.","Routine weather alert during orbital survey."],
+[2,"ORB","Class 2 Ion Storm","Moderate helm drag; shuttle flight risky.","Active scans degraded; subspace static.","Shields drain 5%/hr; transporters need boost.","Shuttle forced down onto planet surface during storm."],
+[3,"ORB","Class 3 Ion Storm","Heavy turbulence; unshielded shuttles grounded.","Tactical targeting jammed; long-range comms off.","Shield modulation required; transporters offline.","Rescuing an away team cut off by a Class 3 storm."],
+[4,"ORB","Class 4 Ion Storm","Severe hull/EPS surges; Hard Pilot checks.","Total sensor and comm blackout in orbit.","Shields battered; transporters completely locked out.","Surviving a lethal orbital storm while holding station."],
+[5,"ORB","Class M Solar Flare","Minor radiation spike; normal propulsion.","Radio/subspace comms jammed for 1d6 hours.","Deflectors absorb flare; transporters risky.","Temporary comms blackout during sensitive negotiations."],
+[6,"ORB","Class X Solar Flare","Intense radiation storm; outer hull heat spikes.","Optical and subspace sensors blinded by flare.","Shields drain rapidly; hide in planetary shadow.","Sheltering behind a moon to survive a Class X flare."],
+[7,"ORB","Coronal Mass Ejection Y","Plasma wave buffets ship; impulse slowed.","Sensor arrays temporarily overloaded.","Deflectors strained; unshielded atmospheres stripped.","Warning a colony before CME-Y strips their ozone."],
+[8,"ORB","Coronal Mass Ejection Z","System-wide EMP plasma wave; EPS breakers trip.","Mainframes and sensors rebooting for 1d4 turns.","Shields knocked offline by EMP; transporters down.","Defending a helpless ship while systems reboot."],
+[9,"ORB","Low-Density Asteroid Ring","Routine navigational deflector clearance.","Minor radar clutter from scattered pebbles.","Deflectors handle impacts effortlessly.","Scenic ring system ideal for covert sensor masking."],
+[10,"ORB","High-Density Asteroid Lane","Tight piloting lanes; +1 difficulty to combat helm.","Sensors cluttered; small craft can hide behind rocks.","Shields absorb occasional glancing impacts.","Classic asteroid-belt pursuit and ambush lane."],
+[11,"ORB","Volatile Mineral Asteroid Belt","Weapon fire detonates explosive ore pockets!","Rich mineral signatures; high energy readings.","Chain-reaction explosions damage nearby shields.","Luring pursuing enemy ships into volatile ore pockets."],
+[12,"ORB","Hyper-Velocity Rogue Asteroid Swarm","Lethal high-speed boulder swarm; Hard Pilot checks.","Short warning window on high-speed projectiles.","Shields shredded by kinetic impacts; hull breach risk.","Emergency deflector pulse to clear a swarm path."],
+[13,"ORB","Relativistic Ice Core Wake","High-velocity vapor and ice stream buffets ship.","Thermal/lidar trail stretches across half the orbit.","Deflectors ablate ice crystals; transporters blocked.","Tracking a rogue relativistic comet back to its origin."],
+[14,"ORB","Compressed Plasma Bow Shock","Sudden pressure wave jolts helm when crossing wake.","Subspace shock front creates false target echoes.","Shields take sharp kinetic/thermal spike.","Riding or crossing a high-energy stellar bow shock."],
+[15,"ORB","Elliptical Time-Dilation Shearing","Ship clocks drift by minutes/hours inside orbit.","Timestamp desync on orbital sensor buoys.","Shields flicker across shear boundary.","Investigating an orbital lab experiencing fast time."],
+[16,"ORB","Relativistic Core Impact Path","Planet-killer projectile streaking toward world!","High-priority collision alarm across all channels.","Shields cannot stop core; deflection mission needed.","Diverting a relativistic impactor before planetfall."],
+[17,"ORB","Class-A Dormant Comet","Cold, dark nucleus; easy orbital rendezvous.","Low albedo; requires active lidar to spot.","Normal shields and transporters.","Mining pure water ice or planting a covert sensor relay."],
+[18,"ORB","Class-B Active Comet","Outgassing jets push nearby shuttles off vector.","Coma gas obscures surface scans of nucleus.","Deflectors clear ice/dust jets; transporters nominal.","Landing an away team on an active venting comet."],
+[19,"ORB","Class-C Debris Tail Field","Wide gravel and dust tail; deflector strain.","Long-range optical and lidar scans blocked.","Continuous micro-impacts drain shields 5%/hr.","Hiding a ship inside a comet's wide debris tail."],
+[20,"ORB","Class-D Volatile Comet","Fragmenting nucleus erupts with explosive gas jets.","Erratic thermal and chemical spikes.","Shields battered by exploding ice chunks.","Rescuing miners before a volatile comet breaks up."],
+[21,"ORB","Class-1 Ambient Plasma Drift","Smooth ionized current; negligible flight impact.","Light background static on subspace bands.","Normal shields and transporters.","Ambient plasma harvestable by Bussard collectors."],
+[22,"ORB","Class-2 Subspace Eddy","Mild warp-field ripple; avoid warp jump inside eddy.","Subspace comms echo and phase-shift.","Normal shields; transporters need phase alignment.","Subspace anomaly concealing a cloaked listening buoy."],
+[23,"ORB","Class-3 Ionized Storm Pocket","Localized lightning and plasma turbulence.","Active scans blocked inside pocket perimeter.","Shields drain 10%/turn; transporters offline.","Compact storm pocket hiding a pirate cache."],
+[24,"ORB","Class-4 Plasma Vortex","Violent swirling plasma funnel traps small craft.","Sensors blinded inside vortex wall.","Shields buckle rapidly; tractor beam rescue risky.","Pulling a trapped shuttle out of a plasma vortex."],
+[25,"ORB","Class-1 Micro-Gravitational Pulse","Rhythmic mild gravity thump every few minutes.","Gravimetric sensors ping on each pulse.","Normal shields and transporters.","Artificial-looking pulse hinting at buried alien tech."],
+[26,"ORB","Class-2 Velocity Wave Front","Moving gravity wave accelerates or slows ship.","Doppler shift distorts sensor velocity readings.","Structural integrity field absorbs wave jolt.","Surfing or bracing against a moving gravity wave."],
+[27,"ORB","Class-3 Harmonic Gravimetric Front","Resonant gravity waves vibrate ship hull plates.","Targeting locks broken during wave crests.","Shields strained by harmonic resonance.","Tuning hull structural integrity to prevent cracking."],
+[28,"ORB","Class-4 Relativistic Shear Wave","Violent space-time ripple twists unbraced hulls.","All sensors scramble during wave passage.","Severe hull/shield stress; transporters impossible.","Emergency brace-for-impact survival encounter."],
+[29,"ORB","Class-1 Out-of-Phase Fragment Field","Debris phased slightly out of normal space-time.","Invisible to standard radar; requires tachyon scan.","Phased fragments pass through standard shields!","Phase-shifting shields to clear invisible debris."],
+[30,"ORB","Class-2 Tetryon Particle Wake","Coherent tetryon trail left by subspace craft.","Subspace sensors trace vector back to source.","Shields sapped 10%/turn while inside wake.","Following a tetryon wake to an alien incursion point."],
+[31,"ORB","Class-3 High-Density Kinetic Shard","Razor-sharp metallic shrapnel orbiting at high speed.","High radar return; dense collision cloud.","Shards pierce weakened shields; hull puncture risk.","Navigating a lethal ancient battle-debris ring."],
+[32,"ORB","Class-4 Volatile Antimatter Wreckage","Uncontained antimatter pods drifting in wreckage!","High gamma-ray spikes from micro-annihilations.","Weapon fire detonates pods with torpedo-level blast!","Delicate tractor-beam salvage amid live antimatter."],
+[33,"ORB","Class-1 Chroniton Drift","Faint chroniton particles cause 2-second clock lag.","Sensors detect brief temporal ghost echoes.","Normal shields and transporters.","Subtle clue of recent time-travel activity in orbit."],
+[34,"ORB","Class-2 Localized Flux Loop","Small orbital pocket repeating a 30-second loop.","Sensors show repeating telemetry playback.","Transporters trapped in 30-second buffer loop.","Freeing a probe or shuttle caught in a flux loop."],
+[35,"ORB","Class-3 Harmonic Chrono-Kinetic Ripple","Waves of temporal acceleration/deceleration.","Crew ages/de-ages slightly if unshielded.","Shields block chroniton penetration.","Navigating past a chrono-kinetic wave without aging."],
+[36,"ORB","Class-4 Destructive Paradox Fracture","Localized anti-time crack erasing orbital matter.","Negative chroniton spikes; sensors glitch.","Shields erode rapidly; fatal on direct contact.","Sealing a localized paradox fracture with deflector beam."],
+[37,"ORB","Class-Alpha Passive Subspace Beacon","No flight hazard; broadcasts repeating signal.","Clear automated subspace carrier signal.","Normal shields and transporters.","Translating an ancient warning or distress beacon."],
+[38,"ORB","Class-Beta Intercept Array","Automated tracking satellites lock onto intruders.","Active sensor sweep paints approaching ships.","Normal shields unless array escalates to weapons.","Hacking or spoofing an automated border array."],
+[39,"ORB","Class-Gamma Defensive Sensor Node","Stealthed orbital sensor net relays fleet movements.","Jams enemy scans while alerting sector defense.","Normal shields; transporters jammed by node.","Neutralizing a sensor node before a covert insertion."],
+[40,"ORB","Class-Omega Weaponized Sentinel Network","Automated orbital defense grid opens fire on sight!","Targeting locks acquired instantaneously.","Heavy phaser/disruptor barrage batters shields.","Running or disabling an ancient sentinel defense grid."],
+[41,"ORB","Class-1 Subspace Friction Ripple","Mild drag on impulse/warp transition.","Minor subspace comm static.","Normal shields and transporters.","Subtle navigation hazard along a busy trade orbit."],
+[42,"ORB","Class-2 Interstellar Shoal Barrier","Subspace shoal forces ships to drop out of warp.","Long-range scans distorted across shoal line.","Shields spark on entry; transporters degraded.","Natural chokepoint used by customs or ambushers."],
+[43,"ORB","Class-3 Magneto-Gravitic Friction Field","Combined magnetic and gravity drag stalls engines.","Guidance systems drift; tactical locks impaired.","Shields and engines both suffer heavy power drain.","Towing a merchant vessel stuck in a friction field."],
+[44,"ORB","Class-4 Void-Shear Sandbank","Dense subspace sandbank tears at hull if entered fast.","Sensors blind inside sandbank turbulence.","Severe hull/shield shear at high impulse.","Slow, careful thruster crawl to escape the sandbank."],
+[45,"ORB","Class-Alpha Radiotrophic Fog","Glowing biological spores drift through upper orbit.","Life-form sensors saturated; optical range halved.","Shields repel fog; transporters risk spore intake.","Studying harmless glowing space-flora in orbit."],
+[46,"ORB","Class-Beta Subnucleonic Flux Field","Subnucleonic radiation slows ship computers.","Sensor processing and targeting lag by 1 turn.","Shields reduce flux; transporters unreliable.","Overcoming computer lag during an orbital crisis."],
+[47,"ORB","Class-Gamma Toxic Molecular Cloud","Corrosive chemical cloud coats unshielded hulls.","External optical sensors fouled by chemical residue.","Shields drain to neutralize toxins; transporters off.","Rescuing an orbital station enveloped in toxic gas."],
+[48,"ORB","Class-Omega Lethal Stasis Cloud","Energy-draining field freezes engines and crew!","All active sensors and comms dead inside cloud.","Shields collapse rapidly; crew enters suspended stasis.","Tractor-beam rescue of a frozen ship inside stasis cloud."],
+[49,"ORB","Class-1 Verteron Static Hum","Mild verteron radiation creates comm static.","Subspace comms noisy; sensors unaffected.","Normal shields and transporters.","Natural verteron pocket near a wormhole terminus."],
+[50,"ORB","Class-2 Automated System Grid Lock","Verteron pulse locks automated helm/ops relays.","Computer consoles freeze until manual override.","Shields hold; transporters require manual control.","Switching to manual fly-by-wire controls in orbit."],
+[51,"ORB","Class-3 Verteron Relay Burnout","High verteron surge overloads EPS power relays.","Sensor pallets risk burnout if left at high gain.","Shield emitters strained; transporters offline.","Rerouting EPS power while burning out verteron static."],
+[52,"ORB","Class-4 Core De-Containment Grid","Severe verteron resonance destabilizes antimatter pods!","Emergency core-containment alarms across engineering.","Shields must be diverted to contain warp core.","Ejecting or stabilizing core in a verteron grid."],
+[53,"ORB","Class-Alpha Spatial Dust Stream Swarm","Fine cosmic dust stream; routine deflector duty.","Minor lidar scatter; otherwise clear.","Deflectors clear dust effortlessly.","Harmless meteor shower visible from planet surface."],
+[54,"ORB","Class-Beta High-Density Shard Belt Swarm","Dense gravel and ice swarm; impulse slowed 25%.","Active scans cluttered; small craft concealed.","Shields absorb continuous light impacts.","Navigating a dense ring gap to reach a hidden moon."],
+[55,"ORB","Class-Gamma Hyper-Velocity Iron Storm Swarm","Magnetic iron shards moving at lethal orbital speed.","High radar signature; targeting computers jammed.","Shields battered heavily; unshielded armor shredded.","High-stakes deflection or shelter maneuver."],
+[56,"ORB","Class-Delta Spaceframe Breaker Swarm","Massive high-speed boulders capable of cracking hulls.","Collision alarms continuous; Hard Pilot checks.","Shields collapse under repeated boulder strikes.","Emergency evasive piloting through a lethal swarm."],
+[57,"ORB","Class-I Elliptical Periodic Comet Core","Recurring icy body crossing orbit on regular cycle.","Predictable orbital ephemeris; bright radar target.","Normal shields and transporters.","Landing on a periodic comet to ride it across system."],
+[58,"ORB","Class-II Volatile Periodic Comet Coma","Expanding gas cloud vents unstable volatile pockets.","Coma obscures sensors within 50,000 km.","Deflectors clear gas; transporters degraded.","Timed window to scan a hidden base inside the coma."],
+[59,"ORB","Class-III Ionized Periodic Comet Tail","Electrically charged plasma tail sweeps across orbit.","Jams subspace comms and radar while tail passes.","Shields ground static charge; transporters blocked.","Using the comet's ionized tail to mask a stealth approach."],
+[60,"ORB","Class-IV Relativistic Periodic Comet Fragment","High-speed cometary fragments pelt orbital lane.","Short detection window; high kinetic energy.","Shields take heavy damage on fragment impact.","Protecting an orbital habitat from periodic fragments."],
+[61,"ORB","Class-1 Quantum Phase Shift Fluidic Space Pocket","Localized golden-green fluidic pocket; slight drag.","Sensors read dense organic fluid medium.","Shields require quantum phase modulation.","First contact with a small Fluidic Space rupture."],
+[62,"ORB","Class-2 Bio-Organic Sludge Drift Fluidic Pocket","Thick bio-organic fluid slows impulse speed by 50%.","External sensors coated in bioluminescent fluid.","Shields repel fluid; hull cleaning required later.","Investigating an alien bio-ship wake in fluidic sludge."],
+[63,"ORB","Class-3 Corrosive Fluidic Current Fluidic Pocket","Acidic fluidic current erodes standard hull alloys.","Subspace comms muffled by dense fluidic medium.","Shields drain 15%/turn to block corrosive fluid.","Escaping a fast-moving corrosive fluidic current."],
+[64,"ORB","Class-4 Isolytic Bio-Vortex Fluidic Pocket","Violent fluidic whirlpool + isolytic subspace shear!","All standard sensors blind; biosigns off the scale.","Severe hull/shield stress; Species 8472 hazard!","Closing a major Fluidic Space incursion vortex."],
+[65,"ORB","Class A Verteron Dust Veil Interstellar Sandbank","Fine verteron dust clouds optical/lidar sensors.","Sensor range halved; comms experience light static.","Normal shields; +1 transporter difficulty.","Smuggler drop-point hidden in a verteron dust veil."],
+[66,"ORB","Class B Automated Override Static Sandbank","Electromagnetic static triggers false computer overrides.","Automated navigation drifts; manual helm needed.","Shields hold; transporters require manual lock.","Debugging false override commands while navigating."],
+[67,"ORB","Class C Circuitry Decay Lane Interstellar Sandbank","Subspace static degrades unshielded micro-circuitry.","Backup computer nodes fail 1 per hour unshielded.","Shields protect ship electronics; transporters off.","Limping through a circuitry-decay lane with failing ops."],
+[68,"ORB","Class D Core De-Containment Grid Sandbank","Critical subspace sandbank destabilizes power cores.","Engine and containment alarms across all decks.","Shields and EPS strained to prevent core breach.","Emergency thruster escape from a Class D sandbank."],
+[69,"ORB","Class T Nebulae Macro-Overlay Intercept","Chroniton-rich nebula filament intersects this orbit.","Sensors pick up localized past/future echoes.","Shields flicker; minor temporal transporter risk.","Temporal anomaly hotspot localized to a single world."],
+[70,"ORB","Quantum Singularity Artificial Core Overlay Intercept","Artificial micro-singularity anchored in this orbit.","Distinct quantum power signature and Hawking flux.","High radiation; transporters blocked near core.","Hidden alien power station or Romulan core cache."],
+[71,"ORB","Magnetar Core Neutron Star Overlay Intercept","Intense magnetic flux beam intersects this orbit.","Extreme EM interference jams tactical sensors.","Shields sapped 15%/turn while inside flux beam.","High-radiation hazard guarding a rare mineral world."],
+[72,"ORB","Protoplanetary Disruption Zone Overlay Intercept","Dense colliding planetesimals and charged dust ring.","Sensors cluttered by debris; comms static.","Deflectors and shields take steady micro-impacts.","Young, chaotic planetary orbit rich in raw resources."],
+[73,"SAFE","Deep Space Vacuum Baseline: Clean Sector","100% Impulse Drive Flight Lanes; zero drag.","Clear scanning arrays and subspace comms.","Optimal shield recharge and transporter range.","Safe, unrestricted orbital corridor."],
+[74,"SAFE","Deep Space Vacuum Baseline: Standard Stellar Radiation","Baseline deflector load; normal flight.","Nominal sensor resolution.","Standard shield and transporter operation.","Routine orbital station-keeping."],
+[75,"SAFE","Deep Space Vacuum Baseline: Open Sub-Light Orbit","Unobstructed impulse maneuvering vectors.","Clear scanning arrays across all bands.","Full transporter range and steady shields.","Ideal parking orbit for planetary surveys."],
+[76,"SAFE","Deep Space Vacuum Baseline: Navigable Vacuum Pocket","Optimal tactical velocity and turn radius.","Zero sensor clutter or false echoes.","Nominal shields and transporters.","Clean tactical staging area."],
+[77,"SAFE","Deep Space Vacuum Baseline: Stable Interstellar Medium","Zero structural friction or particle drag.","Crystal-clear long-range telemetry.","Full shield efficiency.","Smooth transit lane."],
+[78,"SAFE","Deep Space Vacuum Baseline: Clear Scanning Vector","Normal flight parameters.","Target locking arrays at 100% accuracy.","Nominal shields and transporters.","Unobstructed tactical and survey line-of-sight."],
+[79,"SAFE","Deep Space Vacuum Baseline: Standard Cosmic Background","Normal flight parameters.","Zero comm distortion across subspace bands.","Nominal shields and transporters.","Crystal-clear long-range communications."],
+[80,"SAFE","Deep Space Vacuum Baseline: Clear Space-Lane Corridor","Safe secondary FTL and impulse vectors.","Clear navigational beacons.","Nominal shields and transporters.","Established trade and patrol corridor."],
+[81,"SAFE","Deep Space Vacuum Baseline: Clean Orbit Vector","Stable orbital station-keeping.","Clear planetary surface scans.","Optimal shield recharging metric.","Safe orbit for repairs and shield recharge."],
+[82,"SAFE","Deep Space Vacuum Baseline: Standard Solar Wind Current","Minor harmless thermal buffeting.","Nominal sensors and comms.","Deflectors handle solar wind effortlessly.","Routine inner-system environment."],
+[83,"SAFE","Deep Space Vacuum Baseline: Open Sector Grid","Unrestricted maneuvering.","Long-range scanner tracking boost (+1 to scans).","Nominal shields and transporters.","High-visibility astrogation vantage point."],
+[84,"SAFE","Deep Space Vacuum Baseline: Zero-Friction Flight Path","Impulse fuel consumption 0% on coasting vectors.","Clear sensor lanes.","Nominal shields and transporters.","Fuel-efficient orbital drift lane."],
+[85,"SAFE","Deep Space Vacuum Baseline: Stable Local Space-Time Metric","Zero chronal or gravimetric drift.","Accurate chronometer and sensor sync.","Nominal shields and transporters.","Completely stable space-time."],
+[86,"SAFE","Deep Space Vacuum Baseline: Clean Sub-Light Orbit","Smooth sublight transit.","Clear visual and optical scanner visibility.","Nominal shields and transporters.","Ideal for visual reconnaissance."],
+[87,"SAFE","Deep Space Vacuum Baseline: Safe Navigational Drift Lane","Deflector arrays at rest; zero debris.","Clear scanning vectors.","Nominal shields and transporters.","Quiet, debris-free orbital lane."],
+[88,"SAFE","Deep Space Vacuum Baseline: Standard Interplanetary Matter","Normal flight parameters.","Baseline scanner sweep.","Nominal shields and transporters.","Standard interplanetary space."],
+[89,"SAFE","Deep Space Vacuum Baseline: Clean Sector (Outer Lane)","100% Impulse Drive Flight Lanes.","Clear scanning arrays.","Nominal shields and transporters.","Safe outer-system approach vector."],
+[90,"SAFE","Deep Space Vacuum Baseline: Standard Stellar Radiation (Outer)","Baseline deflector load.","Nominal sensor resolution.","Nominal shields and transporters.","Routine outer-system telemetry."],
+[91,"SAFE","Deep Space Vacuum Baseline: Open Sub-Light Orbit (High)","Unobstructed high-orbit station-keeping.","Clear scanning arrays.","Nominal shields and transporters.","Safe high-orbit staging point."],
+[92,"SAFE","Deep Space Vacuum Baseline: Navigable Vacuum Pocket (Deep)","Optimal tactical velocity.","Zero sensor clutter.","Nominal shields and transporters.","Clean deep-orbit vector."],
+[93,"SAFE","Deep Space Vacuum Baseline: Stable Interstellar Medium (Rim)","Zero structural friction.","Clear telemetry.","Nominal shields and transporters.","Stable outer-rim orbit."],
+[94,"SAFE","Deep Space Vacuum Baseline: Clear Scanning Vector (Polar)","Normal polar-orbit flight.","Target locking arrays at 100%.","Nominal shields and transporters.","Ideal polar mapping orbit."],
+[95,"SAFE","Deep Space Vacuum Baseline: Standard Cosmic Background (Quiet)","Normal flight parameters.","Zero comm distortion.","Nominal shields and transporters.","Quiet listening-post orbit."],
+[96,"SAFE","Deep Space Vacuum Baseline: Clear Space-Lane Corridor (Express)","Safe FTL entry/exit corridor.","Clear astrogation telemetry.","Nominal shields and transporters.","Fast-departure orbital lane."],
+[97,"SAFE","Deep Space Vacuum Baseline: Clean Orbit Vector (Equatorial)","Stable equatorial orbit.","Clear surface scans.","Optimal shield recharging metric.","Standard equatorial parking orbit."],
+[98,"SAFE","Deep Space Vacuum Baseline: Standard Solar Wind Current (Mild)","Minor thermal buffeting.","Nominal sensors.","Nominal shields and transporters.","Routine stellar environment."],
+[99,"SAFE","Deep Space Vacuum Baseline: Open Sector Grid (Clear)","Unrestricted maneuvering.","Long-range scanner tracking boost.","Nominal shields and transporters.","Clear deep-space sector grid."],
+[100,"SAFE","Deep Space Vacuum Baseline: Zero-Friction Flight Path (Nominal)","Impulse fuel consumption 0% on drift.","Clear sensor lanes.","Nominal shields and transporters.","Nominal deep-space vacuum."]
+];
+const IMPACT_CATALOGUE = [
+  [1,"IMP","Class-Alpha Chelyabinsk Atmospheric Fracture (Low Intensity)","High-altitude shockwave buffets low-orbit shuttles.","Bright thermal flash; localized atmospheric comm static.","Deflectors deflect debris; transporters nominal.","Localized shockwave shatters city windows; minor crater salvage."],
+  [2,"IMP","Class-Beta Tunguska Atmospheric Airburst (Moderate Intensity)","Severe atmospheric turbulence; shuttle landing unsafe.","EMP-like thermal pulse scrambles surface comms.","Shields required for low-orbit station-keeping.","Flattens hundreds of square kilometers of forest; emergency rescue."],
+  [3,"IMP","Class-Gamma Popigai Shock-Metamorphic Front (High Intensity)","Ejecta plume reaches low orbit; deflector strain.","Seismic and thermal sensors maxed out across hemisphere.","Shields battered by molten ejecta; transporters blocked.","High-pressure impact creates rare industrial diamond/mineral fields."],
+  [4,"IMP","Class-Omega Chicxulub Extinction Vector (Catastrophic Intensity)","Global ejecta cloud forces ships to high orbit.","Total surface sensor blackout from global ash/plasma.","Shields strained by debris; transporters offline globally.","Extinction-level asteroid strike; urgent mass-evacuation mission."],
+  [5,"IMP","Class-Alpha System-Wide Comet Strike (Low Intensity)","Multiple icy fragments cross inner system lanes.","Lidar/thermal tracking needed for dispersed ice chunks.","Deflectors easily vaporize small cometary fragments.","Water-ice bombardment replenishing a dry colony world."],
+  [6,"IMP","Class-Beta Planetary Asteroid Impact Cascade (Moderate Intensity)","Sustained debris shower across orbital plane.","Radar cluttered by thousands of cascading rock fragments.","Shields drain 10%/hr holding low orbit.","Multi-day asteroid bombardment requiring tractor-beam deflection."],
+  [7,"IMP","Class-Gamma Decaying Moon Tidal Disruption (High Intensity)","Extreme tidal shear and forming ring debris in orbit.","Gravimetric sensors overwhelmed; comms heavily degraded.","Shields take continuous impacts; transporters offline.","Moon crosses Roche limit and breaks apart above a populated world."],
+  [8,"IMP","Class-Omega Relativistic Planetary Core Collision (Catastrophic)","System-wide shockwave and molten debris expansion.","All subspace and optical sensors blinded across system.","Shields fail near impact; total orbital evacuation required.","Rogue planetary core strikes a world at relativistic velocity."],
+  [9,"IMP","Class-Alpha Synestia Ignition: Pre-Merge Contact Stage","Superheated vaporized rock envelope expands rapidly.","Extreme infrared glare blinds optical/thermal sensors.","Shields drain rapidly from radiant thermal load.","Two protoplanets graze each other, igniting a glowing synestia."],
+  [10,"IMP","Class-Beta Accretion Shear: Theia-Scale Impact Event","Massive molten ejecta disk fills inner planetary orbit.","Subspace and sensor arrays drowned out by plasma plume.","Shields battered; transporters impossible in orbit.","Giant-impact event reshaping a planet and birthing a new moon."],
+  [11,"IMP","Class-Gamma Roche Limit Debris Ring: Moon-Forming Disruption","Dense, violent ring of molten and solid moonlet chunks.","Active scans blocked by dense orbiting rock/magma cloud.","Deflectors pushed to limit; unshielded hulls shredded.","Navigating a newly formed, superheated planetary debris ring."],
+  [12,"IMP","Class-Omega Gravitational Core Shatter: Total Planetary Split","Planet fractures into separate drifting tectonic cores.","Gravitational anomalies distort astrogation across system.","Severe tidal shear; transporters completely offline.","Cataclysmic planetary breakup creating a Class D remnant field."],
+  [13,"IMP","Class-Alpha Vredefort Deep-Mantle Puncture (Prehistoric Cataclysm)","Ancient multi-ring impact basin visible from orbit.","Deep-mantle mineral anomalies skew geological scans.","Normal orbital shields and transporters.","Exploring exposed deep-mantle crust and ancient alien ruins."],
+  [14,"IMP","Class-Beta Sudbury Metallurgical Basin Fusion (Industrial Anomaly)","Rich metallic crater floor causes mild magnetic compass drift.","High-density ore veins mask underground facilities.","Normal shields; transporters need mineral-piercing boost.","Major mining dispute over a hyper-rich impact-fused ore basin."],
+  [15,"IMP","The Australasian Tektite Strewnfield (Orbital Glass Storm)","Razor-sharp glassy tektites rain back through upper orbit.","High radar scatter from millions of ballistic glass shards.","Deflectors ablate glass particles; unshielded shuttles damaged.","Sub-orbital glass storm threatening returning away-team shuttles."],
+  [16,"IMP","Class-Gamma South Pole–Aitken Lunar Melt Sheet","Massive ancient lunar impact basin with exposed mantle.","Subsurface scans reveal deep metallic core anomalies.","Normal shields and transporters.","Establishing a hardened scientific or military base in a giant basin."],
+  [17,"IMP","Class-Omega Caloris Basin Counter-Shock (Kinetic Fracturing)","Antipodal seismic shockwaves buckle the opposite hemisphere!","Seismic sensors spike globally; orbital relays disrupted.","Surface transporters scrambled by planetary crustal shock.","Impact on one side of a world triggers violent quakes on the other."]
+];
+
+let activeTier = "ALL";
+function setTierFilter(tier) {
+  activeTier = tier;
+  ["All","S0","S1","Orb","Safe","Imp"].forEach(k => {
+    const el = document.getElementById("btn" + k);
+    if (el) el.classList.toggle("active", k.toUpperCase() === tier);
+  });
+  filterCatalogue();
+}
+
+function renderTables(q = "") {
+  const query = q.trim().toLowerCase();
+  const sysRows = SYSTEM_CATALOGUE.filter(r => {
+    if (activeTier !== "ALL" && activeTier !== r[1]) return false;
+    if (!query) return true;
+    return r.join(" ").toLowerCase().includes(query);
+  });
+  document.getElementById("sysBody").innerHTML = sysRows.map(r => `
+    <tr>
+      <td><strong>#${r[0]}</strong><br><span class="${r[1] === 'S1' ? 'badge-s1' : 'badge-s0'}">[${r[1] === 'S1' ? 'Suppress: 1' : 'Suppress: 0'}]</span></td>
+      <td><strong>${r[2]}</strong></td>
+      <td>${r[3]}</td>
+      <td>${r[4]}</td>
+      <td>${r[5]}</td>
+      <td>${r[6]}</td>
+    </tr>
+  `).join("");
+
+    const orbRows = ORBITAL_CATALOGUE.filter(r => {
+    if (activeTier !== "ALL" && activeTier !== r[1]) return false;
+    if (!query) return true;
+    return r.join(" ").toLowerCase().includes(query);
+  });
+  document.getElementById("orbBody").innerHTML = orbRows.map(r => `
+    <tr>
+      <td><strong>#${r[0]}</strong><br><span class="${r[1] === 'ORB' ? 'badge-orb' : 'badge-safe'}">[${r[1] === 'ORB' ? 'HAZARD' : 'BASELINE'}]</span></td>
+      <td><strong>${r[2]}</strong></td>
+      <td>${r[3]}</td>
+      <td>${r[4]}</td>
+      <td>${r[5]}</td>
+      <td>${r[6]}</td>
+    </tr>
+  `).join("");
+
+  const impRows = IMPACT_CATALOGUE.filter(r => {
+    if (activeTier !== "ALL" && activeTier !== r[1]) return false;
+    if (!query) return true;
+    return r.join(" ").toLowerCase().includes(query);
+  });
+  document.getElementById("impBody").innerHTML = impRows.map(r => `
+    <tr>
+      <td><strong>#${r[0]}</strong><br><span class="badge-s1">[IMPACT]</span></td>
+      <td><strong>${r[2]}</strong></td>
+      <td>${r[3]}</td>
+      <td>${r[4]}</td>
+      <td>${r[5]}</td>
+      <td>${r[6]}</td>
+    </tr>
+  `).join("");
+
+}
+
+function filterCatalogue() {
+  renderTables(document.getElementById("catSearch").value);
+}
+
+renderTables();
+</script>
+<div style="text-align:center;font-size:10px;color:#8e9bb8;padding:10px 8px 16px;border-top:1px solid #1e293b;margin-top:14px;">
+  NON-COMMERCIAL FAN-MADE TABLETOP RPG UTILITY — Provided free of charge for personal gaming use. Not affiliated with or endorsed by Paramount Global/CBS, FASA, Far Future Enterprises, Wizards of the Coast, Harmony Gold/Big West, or Marvel. All referenced universe names and trademarks belong to their respective owners.
+</div>
+</body>
+</html>
