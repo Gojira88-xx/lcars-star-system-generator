@@ -1,4 +1,4 @@
-# LCARS Star System Creator (v5.7)
+# LCARS Astrometrics Suite v5.8 — Star Catalogue & Traveller Library Data Importer
 
 Free, standalone offline HTML/JavaScript astronomy, star system, and spatial phenomenon generators built for tabletop sci-fi role-playing games—including *Star Trek (FASA)*, *Traveller*, *Star Frontiers*, *Space Opera*, *Robotech*, *Cosmic Superheroes*, and custom homebrew settings.
 
@@ -9,6 +9,13 @@ Free, standalone offline HTML/JavaScript astronomy, star system, and spatial phe
 
 ## How to Use
 Download the HTML files to your computer and double-click to open them in any modern web browser (**Firefox**, **Chrome**, **Edge**, or **Safari**). No internet connection, installation, account, or external software is required.
+
+### What's New in v5.8
+* **Star Catalogue & Traveller Library Data Importer (`Import Catalogue`):** Import bulk star catalogues, subsector files, and campaign **Library Data** directly from `.sec`, `.tab`, `.csv`, or `.json` files.
+* **Native Traveller UWP & Stellar Parser:** Automatically switches into **UWP-81 Imperial Astrometrics (`Hard Sci-Fi / Traveller`)** mode when UWP codes are detected, mapping Starport (`A–X`), Atmosphere, Hydrographics, World Class, Remarks, Allegiance, Stellar spectral types, and custom `Library Data` notes onto each mainworld.
+* **Library Data Catalogue Quick-Jump Selector:** Adds a `LIBRARY DATA CATALOGUE` dropdown to the LCARS header bar so GMs and players can jump between imported systems in one click.
+* **Sector Map Hex Plotting:** Automatically plots imported Traveller hex coordinates (`0101`–`3240`) onto the **Sector Map** (`3D Cube` & `2D Hex`).
+* **Updated In-App Field Manual:** Added **Section 12** covering `.sec`, `.csv`, and `.json` import syntax and examples.
 
 ## What's New in v5.7
 * **Full 8-Digit FASA Technological & Sociopolitical Index (`XXXXXX-XX`):** Generates authentic FASA Star Trek RPG ratings (`[Space][Physical][Engineering][Planetary][Life/Med][Psionics] - [Social][Attitude]`) using official inter-discipline modifier chains.
