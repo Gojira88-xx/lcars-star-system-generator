@@ -3,7 +3,7 @@
 Free, standalone offline HTML/JavaScript astronomy, star system, and spatial phenomenon generators built for tabletop sci-fi role-playing games—including *Star Trek (FASA)*, *Traveller*, *Star Frontiers*, *Space Opera*, *Robotech*, *Cosmic Superheroes*, and custom homebrew settings.
 
 ## Included Files
-1. **`LCARS_Star_System_Generator_v5_7.html`** — Procedural star system generator with realistic astrophysics, habitable zone telemetry, multi-star orbits, interactive 3D Tactical Orrery, 3D/2D Hex Sector Mapper, and live multi-ruleset translation.
+1. **`LCARS_Star_System_Generator_v5_8.html`** — Procedural star system generator with realistic astrophysics, habitable zone telemetry, multi-star orbits, interactive 3D Tactical Orrery, 3D/2D Hex Sector Mapper, and live multi-ruleset translation.
 2. **`LCARS_Phenomenon_Hazard_Catalogue_v1_0.html`** — Companion spatial anomaly, stellar hazard, and sensor interference generator.
 3. **`README.md`** — Quick-start instructions and feature guide.
 
