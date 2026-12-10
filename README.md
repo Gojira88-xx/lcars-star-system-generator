@@ -1,9 +1,35 @@
-# LCARS Astrometrics Suite v5.8 — Star Catalogue & Traveller Library Data Importer
+LCARS Star System & Multi-Sector Astrometrics Suite — 
+What's New in v6.0
 
+1. Physics-Driven Multi-Class Weather & Dynamic Daily Temperature Engine
+
+• Live [°C / °F] Daily Temperature Fluctuations: Every atmospheric world calculates real-time daily surface temperatures driven by its mean temperature, axial tilt, and seasonal cycle, including unseasonable winter thaws (50s °F cold rain and snowmelt) and spring/fall cold snaps.
+• Class-Tailored Weather Systems: Replaced generic forecasts with dedicated weather engines across Class M (Terrestrial), Class O (Pelagic Hyper-Canes), Class H (Planetary Haboobs & Flash Floods), Class L (Katabatic Tundra Blizzards), Class K (CO2 Dust Storms), Class P/C (Cryo-Geysers), Class N/Y (Sulfuric Acid Gales), Class A/B/E (Pyroclastic Ash), and Class J/I/S/T (Ammonia/Methane Jetstreams).
+• Telemetry-Gated Geological Alerts: Sea quakes and tsunamis only trigger on worlds with oceans (≥ 20% hydrosphere), while volcanic surges, sand sinkholes, and glacial ice-quakes match each planet's actual physical profile.
+• Direct Mission Calendar Controls: Enter any mission day (1–365) directly or step forward with +1d and +30d while preserving tidal-lock, eccentricity-season, and sunless rogue overrides.
+
+2. Hill Sphere Physics (Column 82) & Deep Astrophysics Scaling
+
+• Hill Sphere Radius & Stable Moon Envelope (Column 82): Added real-time Hill Sphere calculations (r_H in km, AU, and planetary radii) plus the Stable Prograde Moon Envelope (≤ 0.40 r_H) under Tab 1: Orbital & Physical (expanding the survey table to All 82 Columns).
+• Realistic Close-In Moon Retention: Automatically enforces gravitational moon-stripping limits for tight inner-zone orbits whose compressed Hill Spheres cannot retain natural satellites over geological timescales.
+• Host-Star Mass & Age Coupling: Hill Sphere radii, stable moon envelopes, and planetary system ages scale directly to the active star's spectral class and mass (Class O young giants through ancient Class M red dwarfs).
+• Elliptical 3D Orrery Orbits & Sunless Rogue Moons: High-eccentricity worlds in binary and trinary systems render true elliptical orbital rings on the 3D Tactical Orrery, and natural satellites orbiting Class R sunless rogue worlds maintain perpetual interstellar night and zero solar eclipses.
+• Updated In-App Field Manual: Added Section 13 explaining Hill Sphere physics, stable moon boundaries, and close-in tidal stripping for GMs and players.
+
+3. Exotic Biospheres & First-Contact Xeno-Biology Hooks
+
+• Accurate Sapient vs. Non-Sapient Filtering: Non-sapient extremophiles (Silicoid / Living Crystal Colonies, Chemosynthetic Microbes, Gasbag Floaters) no longer trigger false pre-warp humanoid settlements on airless or hostile worlds.
+• Dedicated Discovery Hooks: Hostile worlds harboring unexpected non-sapient life generate bespoke first-contact xeno-biology survey hooks, while rare sapient crystalline or cloud entities retain authentic indigenous habitats.
+
+4. Sector Persistence, Custom Briefing Overrides & Multi-Star Exports
+
+• Custom Briefing Contacts & Anomalies: Type custom derelicts or spatial anomalies directly inside any planet's LCARS Briefing modal to spawn live cyan (SOS) or violet (ANOMALY) tactical rings on the 3D Orrery.
+• Persistent Sector Factions & Derelict Filtering: Sector-wide faction assignments save and reload cleanly inside Quadrant JSON archives, and the Derelicts & Beacons Sector Map filter highlights active salvage targets.
+• Full 82-Column Tab 4 & Multi-Star CSV Export: Restored all final tactical columns in 4. Civilization, Cargo & Tactical and upgraded Export CSV to include all companion stars in multi-star systems.
 Free, standalone offline HTML/JavaScript astronomy, star system, and spatial phenomenon generators built for tabletop sci-fi role-playing games—including *Star Trek (FASA)*, *Traveller*, *Star Frontiers*, *Space Opera*, *Robotech*, *Cosmic Superheroes*, and custom homebrew settings.
 
 ## Included Files
-1. **`LCARS_Star_System_Generator_v5_8.html`** — Procedural star system generator with realistic astrophysics, habitable zone telemetry, multi-star orbits, interactive 3D Tactical Orrery, 3D/2D Hex Sector Mapper, and live multi-ruleset translation.
+1. **`LCARS_Star_System_Generator_v6.0.html`** — Procedural star system generator with realistic astrophysics, habitable zone telemetry, multi-star orbits, interactive 3D Tactical Orrery, 3D/2D Hex Sector Mapper, and live multi-ruleset translation.
 2. **`LCARS_Phenomenon_Hazard_Catalogue_v1_0.html`** — Companion spatial anomaly, stellar hazard, and sensor interference generator.
 3. **`README.md`** — Quick-start instructions and feature guide.
 
