@@ -1,5 +1,8 @@
 LCARS Star System & Multi-Sector Astrometrics Suite — 
-What's New in v6.0
+What's New in v6.2
+Included a Print button feature the prints a single orbit on a sheet.  Also fixed save and load json buttons
+
+What's New in v6.1
 
 1. Physics-Driven Multi-Class Weather & Dynamic Daily Temperature Engine
 
