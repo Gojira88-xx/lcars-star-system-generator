@@ -1,4 +1,28 @@
-LCARS Star System & Multi-Sector Astrometrics Suite — 
+LCARS 47.9 // Star System & Multi-Sector Astrometrics Suite — v6.4
+
+Standalone single-file HTML tabletop RPG star system, exomoon, and multi-sector astrometrics generator.
+
+What's New in v6.4
+
+• In-Browser Designer Sandbox:
+	• Added Design action on empty orbital slots (1–25) and a full Designer Sandbox bar inside every Briefing modal.
+	• Dynamically switch any orbit across 31+ planetary classes, Class C comets, exotic megastructures (Dyson Sphere, Genesis Matrix, Shore Leave Matrix, Class X, Class Q), and all 4 asteroid belt compositions (Carbonaceous, Silicate, Metallic, Icy/Kuiper), or clear an orbit (Remove Planet).
+	• Add or remove satellites on the fly (+ Add Moon across all 21 moon classes, - Remove Last Moon, Remove Moon).
+• Unified 3D Tactical Orrery & Satellite Sub-Orrery Controls:
+	• Standardized both 3D viewports with identical camera toolbars: Zoom + / -, Tilt + / -, Rotate + / -, Reset View, Labels: ON/OFF, and Animate: ON/OFF.
+• Astrophysics & Orbital Realism Upgrades:
+	• Blackbody Stellar Colors: Class G (#ffffff) and Class F (#f2f7ff) stars render in true unfiltered space-white rather than atmospheric yellow.
+	• Albedo-Accurate Ring Systems: Bright multi-band water-ice rings on Saturnian giants vs. whisper-faint silicate dust rings on Jovian/ice giants.
+	• 3D Moon Inclinations & Retrograde Mechanics: Inner regular moons (M1–M4) orbit in a flat coplanar equatorial disk while outer irregular captured moons (M5+) follow steeply inclined 3D orbits with retrograde motion; added data-driven retrograde orbital detection for retrograde comets and captured rogue worlds.
+• Field Manual Codebase Encyclopedia & Diagnostic Suite:
+	• Added a live searchable feature/class/control encyclopedia inside the Field Manual, plus the Audit & Dry-Run 4-category codebase scanner and zero-mutation stress test.
+
+- **Included Sol System Sample (`Sol_System_Dec2026AD-v2.json`):** Load via **Load JSON** to explore a complete 82-column Solar System survey featuring space-white G2V Sol, albedo-accurate planetary rings, 3D multi-moon systems, and retrograde 1P/Halley.
+
+
+Credits
+
+• UI inspiration for 3D camera controls and floating target callout pills credited to David Lee's Star Trek Adventures 2E LCARS VTT.
 
 What's New in v6.2
 
